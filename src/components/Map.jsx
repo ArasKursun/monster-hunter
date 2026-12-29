@@ -10,6 +10,7 @@ import {
 } from "react-leaflet";
 import { Bookmark, Locate } from "lucide-react";
 import BookmarksMenu from "./BookmarksMenu";
+import "../lib/leafletIcons";
 
 export default function Map({
   onBoundsChange,
