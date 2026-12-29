@@ -1,1 +1,60 @@
 @import "tailwindcss";
+
+/* Colours by role, not by shade. Each role has a light and a dark value,
+   and the browser picks one from the system's light/dark setting.
+   Components only use the role names (bg-surface, text-fg...), so they
+   never need separate dark: classes.
+
+   The look: a soft grey background with white cards on top, and
+   separation through background colour instead of borders. */
+:root {
+  color-scheme: light dark; /* native inputs and scrollbars follow the theme too */
+
+  --surface: #f2f2f4; /* sidebar background */
+  --raised: #ffffff; /* cards */
+  --field: #ebebee; /* inputs and image tiles inside cards */
+  --line: #d4d4d8; /* the few dividers left */
+  --fg: #111113; /* main text */
+  --muted: #3f3f46; /* labels */
+  --subtle: #5f5f68; /* hints, placeholders, counts */
+  --accent: #1d4ed8; /* blue text and outlines, dark enough to read on white */
+  --danger-bg: #fef2f2;
+  --danger-fg: #b91c1c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #0a0a0b;
+    --raised: #18181b;
+    --field: #26262a;
+    --line: #3f3f46;
+    --fg: #fafafa;
+    --muted: #e4e4e7;
+    --subtle: #a1a1aa;
+    --accent: #60a5fa; /* lighter blue, readable on the dark background */
+    --danger-bg: #450a0a;
+    --danger-fg: #fca5a5;
+  }
+}
+
+/* Turn the roles into Tailwind classes: --color-surface gives bg-surface,
+   text-surface, ring-surface... "inline" makes the classes use the
+   variables directly, so they switch when the theme switches. */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-field: var(--field);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-accent: var(--accent);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-fg: var(--danger-fg);
+}
+
+@theme {
+  /* Main button colour, always with white text on it. */
+  --color-brand: #2563eb;
+  --color-brand-dark: #1d4ed8;
+}

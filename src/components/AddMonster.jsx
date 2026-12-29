@@ -1,5 +1,6 @@
 import { useState } from "react";
 import LabelAndInput from "./LabelAndInput";
+import SectionHeading from "./SectionHeading";
 
 export default function AddMonster({ onAdd }) {
   const [monsterName, setMonsterName] = useState("");
@@ -29,29 +30,40 @@ export default function AddMonster({ onAdd }) {
   }
 
   return (
-    <form className="flex gap-4 flex-col" onSubmit={handleSubmit}>
-      <h2 className="text-3xl text-center font-bold text-zinc-900">
-        Add Monster
-      </h2>
-      <LabelAndInput value={monsterName} setValue={setMonsterName}>
-        Name
-      </LabelAndInput>
-      <LabelAndInput value={monsterImage} setValue={setMonsterImage}>
-        Image URL
-      </LabelAndInput>
-      <LabelAndInput
-        value={monsterImageCredit}
-        setValue={setMonsterImageCredit}
-      >
-        Image Credit
-      </LabelAndInput>
-      <button
-        type="submit"
-        className="rounded-md bg-blue-600 px-8 py-2 font-semibold text-white hover:bg-blue-700 cursor-pointer disabled:bg-zinc-400 disabled:cursor-not-allowed"
-        disabled={!canSubmit}
-      >
-        {isSaving ? "Adding..." : "Add"}
-      </button>
-    </form>
+    <section className="rounded-xl bg-raised p-5 shadow-sm">
+      <SectionHeading>Spotted one?</SectionHeading>
+      <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+        <LabelAndInput
+          value={monsterName}
+          setValue={setMonsterName}
+          placeholder="e.g. Ultra White"
+        >
+          Name
+        </LabelAndInput>
+        <LabelAndInput
+          type="url"
+          value={monsterImage}
+          setValue={setMonsterImage}
+          placeholder="https://..."
+        >
+          Image URL
+        </LabelAndInput>
+        <LabelAndInput
+          value={monsterImageCredit}
+          setValue={setMonsterImageCredit}
+          placeholder="e.g. Open Food Facts"
+          optional
+        >
+          Image credit
+        </LabelAndInput>
+        <button
+          type="submit"
+          className="mt-1 cursor-pointer rounded-lg bg-brand px-5 py-3 font-semibold text-white transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:bg-field disabled:text-subtle"
+          disabled={!canSubmit}
+        >
+          {isSaving ? "Adding..." : "Add monster"}
+        </button>
+      </form>
+    </section>
   );
 }

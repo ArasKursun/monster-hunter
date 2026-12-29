@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import Sidebar from "./components/Sidebar";
 import Map from "./components/Map";
+import { useBookmarks } from "./hooks/useBookmarks";
 
 export default function App() {
   const [bounds, setBounds] = useState(null);
   const [locations, setLocations] = useState([]);
   const [selectedLocation, setSelectedLocation] = useState(null);
+  const { bookmarks, isBookmarked, toggleBookmark, removeBookmark } =
+    useBookmarks();
   const showPanel = selectedLocation ? true : false;
 
   function handleSelectLocation(id) {
@@ -47,13 +50,21 @@ export default function App() {
 
   return (
     <div className={selectedLocation ? 'grid grid-cols-[24rem_1fr] max-md:grid-cols-1' : 'grid grid-cols-1'}>
-      <Sidebar selectedLocation={selectedLocation} setSelectedLocation={setSelectedLocation} />
+      <Sidebar
+        selectedLocation={selectedLocation}
+        setSelectedLocation={setSelectedLocation}
+        isBookmarked={selectedLocation ? isBookmarked(selectedLocation.id) : false}
+        onToggleBookmark={() => toggleBookmark(selectedLocation)}
+      />
       <div className={selectedLocation && 'max-md:hidden'}>
         <Map
           onBoundsChange={setBounds}
           showPanel={showPanel}
           locations={locations}
           onSelectLocation={handleSelectLocation}
+          bookmarks={bookmarks}
+          onOpenBookmark={setSelectedLocation}
+          onRemoveBookmark={removeBookmark}
           />
       </div>
     </div>

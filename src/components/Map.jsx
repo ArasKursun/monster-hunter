@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import L from "leaflet";
 import {
   MapContainer,
   TileLayer,
@@ -7,9 +8,18 @@ import {
   useMapEvents,
   useMap,
 } from "react-leaflet";
-import { Locate } from "lucide-react";
+import { Bookmark, Locate } from "lucide-react";
+import BookmarksMenu from "./BookmarksMenu";
 
-export default function Map({ onBoundsChange, showPanel, locations, onSelectLocation }) {
+export default function Map({
+  onBoundsChange,
+  showPanel,
+  locations,
+  onSelectLocation,
+  bookmarks,
+  onOpenBookmark,
+  onRemoveBookmark,
+}) {
   return (
     <MapContainer
       center={[48.137154, 11.576124]}
@@ -30,7 +40,11 @@ export default function Map({ onBoundsChange, showPanel, locations, onSelectLoca
         </Marker>
       ))}
       <MapEvents onBoundsChange={onBoundsChange} showPanel={showPanel} />
-      <LocateMeButton />
+      <MapControls
+        bookmarks={bookmarks}
+        onOpenBookmark={onOpenBookmark}
+        onRemoveBookmark={onRemoveBookmark}
+      />
     </MapContainer>
   );
 }
@@ -43,6 +57,58 @@ function MapEvents({ onBoundsChange, showPanel }) {
   useEffect(() => onBoundsChange(map.getBounds()), [map, onBoundsChange]);
   useEffect(()=>{map.invalidateSize()},[map,showPanel]);
   return null;
+}
+
+const controlButton =
+  "flex cursor-pointer items-center gap-2 rounded-lg bg-raised px-4 py-2.5 text-sm font-semibold text-fg shadow-lg transition hover:bg-field";
+
+// The buttons floating over the map, and the bookmarks menu under them.
+function MapControls({ bookmarks, onOpenBookmark, onRemoveBookmark }) {
+  const map = useMap();
+  const controlsRef = useRef(null);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  // Without this, clicks and scrolls on the controls also reach the map
+  // underneath: scrolling the bookmark list would zoom the map, and
+  // pressing a button could start dragging it.
+  useEffect(() => {
+    L.DomEvent.disableClickPropagation(controlsRef.current);
+    L.DomEvent.disableScrollPropagation(controlsRef.current);
+  }, []);
+
+  function handleOpenBookmark(bookmark) {
+    map.flyTo([bookmark.lat, bookmark.lng], 17, { duration: 1.5 });
+    onOpenBookmark(bookmark);
+    setIsMenuOpen(false);
+  }
+
+  return (
+    <div
+      ref={controlsRef}
+      className="absolute top-3 right-3 z-[1000] flex flex-col items-end gap-2 max-md:right-auto max-md:left-1/2 max-md:-translate-x-1/2 max-md:items-center"
+    >
+      <div className="flex gap-2">
+        <LocateMeButton />
+        <button
+          type="button"
+          className={controlButton}
+          onClick={() => setIsMenuOpen((open) => !open)}
+          aria-expanded={isMenuOpen}
+        >
+          <Bookmark size={18} className="text-accent" />
+          Bookmarks
+        </button>
+      </div>
+      {isMenuOpen && (
+        <BookmarksMenu
+          bookmarks={bookmarks}
+          onOpen={handleOpenBookmark}
+          onRemove={onRemoveBookmark}
+          onClose={() => setIsMenuOpen(false)}
+        />
+      )}
+    </div>
+  );
 }
 
 function LocateMeButton() {
@@ -64,12 +130,9 @@ function LocateMeButton() {
 
   return (
     canLocate && (
-      <button
-        className="absolute md:top-3 md:right-3 max-md:top-3 max-md:left-1/2 max-md:-translate-x-1/2 z-[1000] rounded-full bg-white p-2 shadow-md hover:bg-zinc-100 cursor-pointer flex items-center gap-2 text-xl font-semibold"
-        onClick={handleLocate}
-      >
-        <Locate size={35} />
-        <span className="">Locate Me</span>
+      <button type="button" className={controlButton} onClick={handleLocate}>
+        <Locate size={18} className="text-accent" />
+        Locate me
       </button>
     )
   );
