@@ -1,44 +1,31 @@
 import { useState } from "react";
 import LabelAndInput from "./LabelAndInput";
 
-export default function AddMonster({
-  location,
-  addMonsterPlace,
-  setMonsterPlaces,
-  selectedLocation,
-}) {
+export default function AddMonster({ onAdd }) {
   const [monsterName, setMonsterName] = useState("");
   const [monsterImage, setMonsterImage] = useState("");
   const [monsterImageCredit, setMonsterImageCredit] = useState("");
-  const canSubmit = monsterName.trim() && monsterImage.trim();
+  const [isSaving, setIsSaving] = useState(false);
+  const canSubmit = monsterName.trim() && monsterImage.trim() && !isSaving;
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-
     if (!canSubmit) return;
-    if (!location) addMonsterPlace();
 
-    const newMonster = {
-      name: monsterName,
-      image: monsterImage,
-      imageCredit: monsterImageCredit,
-      id: crypto.randomUUID(),
-    };
+    setIsSaving(true);
+    const added = await onAdd({
+      name: monsterName.trim(),
+      image: monsterImage.trim(),
+      imageCredit: monsterImageCredit.trim(),
+    });
+    setIsSaving(false);
 
-    setMonsterPlaces((mps) =>
-      mps.map((mp) => {
-        if (mp.id !== selectedLocation.id) return mp;
-
-        return {
-          ...mp,
-          monsters: [...mp.monsters, newMonster],
-        };
-      }),
-    );
-
-    setMonsterName("");
-    setMonsterImage("");
-    setMonsterImageCredit("");
+    // Only clear the form if it worked, so nothing typed is lost on an error.
+    if (added) {
+      setMonsterName("");
+      setMonsterImage("");
+      setMonsterImageCredit("");
+    }
   }
 
   return (
@@ -63,7 +50,7 @@ export default function AddMonster({
         className="rounded-md bg-blue-600 px-8 py-2 font-semibold text-white hover:bg-blue-700 cursor-pointer disabled:bg-zinc-400 disabled:cursor-not-allowed"
         disabled={!canSubmit}
       >
-        Add
+        {isSaving ? "Adding..." : "Add"}
       </button>
     </form>
   );

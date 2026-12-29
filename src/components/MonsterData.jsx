@@ -1,12 +1,7 @@
 import { useState } from "react";
 import LabelAndInput from "./LabelAndInput";
 
-export default function MonsterData({
-  selectedMonster,
-  setSelectedMonsterId,
-  setMonsterPlaces,
-  selectedLocation,
-}) {
+export default function MonsterData({ selectedMonster, onSave }) {
   const [monsterName, setMonsterName] = useState(selectedMonster.name);
   const [monsterImage, setMonsterImage] = useState(selectedMonster.image);
   const [monsterImageCredit, setMonsterImageCredit] = useState(
@@ -23,27 +18,11 @@ export default function MonsterData({
     e.preventDefault();
     if (!canSubmit) return;
 
-    const newMonster = {
-      name: monsterName,
-      image: monsterImage,
-      imageCredit: monsterImageCredit,
-      id: selectedMonster.id,
-    };
-    setMonsterPlaces((mps) =>
-      mps.map((mp) => {
-        if (mp.id !== selectedLocation.id) return mp;
-
-        return {
-          ...mp,
-          monsters: mp.monsters.map((m) => {
-            if (m.id !== newMonster.id) return m;
-            return newMonster;
-          }),
-        };
-      }),
-    );
-
-    setSelectedMonsterId(null);
+    onSave({
+      name: monsterName.trim(),
+      image: monsterImage.trim(),
+      imageCredit: monsterImageCredit.trim(),
+    });
   }
 
   return (

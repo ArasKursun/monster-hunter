@@ -1,23 +1,6 @@
 import { Trash2 } from "lucide-react";
 
-export default function MonsterImage({
-  data,
-  handleClick,
-  setMonsterPlaces,
-  location,
-}) {
-  function handleDelete() {
-    setMonsterPlaces((mps) =>
-      mps.map((mp) => {
-        if (mp.id !== location.id) return mp;
-        return {
-          ...mp,
-          monsters: mp.monsters.filter((m) => m.id !== data.id),
-        };
-      }),
-    );
-  }
-
+export default function MonsterImage({ data, handleClick, onDelete }) {
   return (
     <figure className="group relative">
       <img
@@ -27,7 +10,7 @@ export default function MonsterImage({
         onClick={() => handleClick(data.id)}
       />
       <button
-        onClick={handleDelete}
+        onClick={onDelete}
         className="absolute -bottom-1 -right-3 opacity-0 group-hover:opacity-100 rounded-full bg-white p-1 cursor-pointer pointer-coarse:opacity-100"
         aria-label={`Delete ${data.name}`}
       >

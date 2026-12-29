@@ -1,18 +1,13 @@
 import MonsterImage from "./MonsterImage";
 
-export default function ImageGrid({
-  location,
-  setSelectedMonsterId,
-  setMonsterPlaces,
-}) {
+export default function ImageGrid({ monsters, onSelectMonster, onDeleteMonster }) {
   return (
     <div className="grid grid-cols-5 max-h-75 overflow-y-scroll gap-4">
-      {location.monsters.map((monster) => (
+      {monsters.map((monster) => (
         <MonsterImage
           data={monster}
-          handleClick={setSelectedMonsterId}
-          setMonsterPlaces={setMonsterPlaces}
-          location={location}
+          handleClick={onSelectMonster}
+          onDelete={() => onDeleteMonster(monster.id)}
           key={monster.id}
         />
       ))}
